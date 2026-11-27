@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>PIXORA — A tua vida. O teu espaço.</title>
+<style>
+:root{--bg:#080808;--panel:#111;--panel2:#181818;--line:#292929;--muted:#999;--white:#f7f7f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{height:68px;position:sticky;top:0;z-index:10;background:#080808ee;
+backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;
+align-items:center;justify-content:space-between;padding:0 max(20px,calc((100vw - 1180px)/2))}
+.brand{font-size:26px;font-weight:900;letter-spacing:4px;color:#fff;text-decoration:none}
+.brand span{color:#999}
+.search{width:min(270px,30vw);background:#171717;border:1px solid #333;border-radius:22px;padding:10px 15px;color:white;outline:none}
+.top-actions{display:flex;gap:17px;align-items:center}
+.iconbtn{background:none;border:0;color:white;font-size:22px;padding:5px}
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#333}
+.shell{max-width:1180px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:215px minmax(0,620px) 260px;gap:30px}
+.sidebar{position:sticky;top:92px;height:max-content}
+.navbtn{width:100%;display:flex;gap:14px;align-items:center;padding:14px 13px;
+border:0;background:transparent;color:#c9c9c9;border-radius:10px;text-align:left;font-size:15px}
+.navbtn b{font-size:19px;width:24px;text-align:center}
+.navbtn:hover,.navbtn.active{background:#1b1b1b;color:white}
+main{min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.stories{display:flex;gap:16px;overflow-x:auto;padding:17px}
+.story{min-width:62px;text-align:center;font-size:11px;color:#ccc;cursor:pointer}
+.story-ring{width:58px;height:58px;padding:2px;border:2px solid #eee;border-radius:50%;margin:0 auto 7px}
+.story-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.story.add .story-ring{display:grid;place-items:center;font-size:28px;background:#222}
+.composer{margin-top:16px;padding:15px}
+.composer-row{display:flex;gap:10px;align-items:center}
+.composer textarea{flex:1;resize:vertical;min-height:42px;max-height:120px;background:#090909;color:white;border:1px solid #333;border-radius:10px;padding:12px;outline:none}
+.btn{border:1px solid #eee;background:#f4f4f4;color:#080808;border-radius:9px;padding:10px 15px;font-weight:700}
+.btn.secondary{background:#202020;color:white;border-color:#444}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.composer-tools{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.file-label{border:1px solid #383838;background:#1a1a1a;color:#ddd;padding:9px 12px;border-radius:8px;font-size:13px;cursor:pointer}
+input[type=file]{display:none}
+.post{margin-top:17px;overflow:hidden}
+.post-head{display:flex;align-items:center;gap:10px;padding:13px}
+.post-head .avatar{width:38px;height:38px}
+.post-user{font-weight:700;font-size:14px}
+.post-time{font-size:11px;color:var(--muted);margin-top:3px}
+.more{margin-left:auto;background:none;border:0;color:#aaa;font-size:21px}
+.post-media{width:100%;max-height:650px;object-fit:cover;display:block;background:#050505}
+.post-body{padding:12px 14px}
+.post-actions{display:flex;gap:15px;align-items:center;margin-bottom:10px}
+.post-actions button{background:none;border:0;color:#eee;font-size:23px;padding:0}
+.post-actions button.liked{color:#fff}
+.post-actions .save{margin-left:auto}
+.likes{font-size:13px;font-weight:700;margin-bottom:8px}
+.caption{font-size:14px;line-height:1.5;margin:0 0 8px}
+.caption strong{margin-right:5px}
+.comments{font-size:13px;color:#ccc}
+.comment-form{display:flex;border-top:1px solid var(--line);padding:11px 14px;gap:8px}
+.comment-form input{flex:1;min-width:0;background:transparent;border:0;color:white;outline:none}
+.comment-form button{background:none;border:0;color:#ddd;font-weight:700}
+.rightcol{position:sticky;top:92px;height:max-content}
+.profile-mini{display:flex;align-items:center;gap:11px;padding:12px}
+.profile-mini .avatar{width:44px;height:44px}
+.muted{color:var(--muted);font-size:12px}
+.suggestions{padding:15px}
+.suggestions h4{margin:0 0 15px;font-size:13px;color:#aaa}
+.suggest{display:flex;align-items:center;gap:9px;margin:12px 0}
+.suggest .avatar{width:34px;height:34px}
+.suggest button{margin-left:auto;background:none;border:0;color:#eee;font-size:12px;font-weight:700}
+.page-title{font-size:22px;margin:5px 0 18px}
+.empty{padding:45px 20px;text-align:center;color:#aaa}
+.profile-page{padding:24px}
+.profile-cover{height:105px;background:linear-gradient(120deg,#171717,#555,#111);border-radius:12px}
+.profile-info{display:flex;align-items:end;gap:15px;margin-top:-30px;padding:0 15px}
+.profile-info .avatar{width:76px;height:76px;border:4px solid #111}
+.profile-stats{display:flex;gap:22px;margin:18px 0;color:#ccc;font-size:13px}
+.grid-posts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:20px}
+.grid-posts img,.grid-posts video{width:100%;aspect-ratio:1;object-fit:cover;background:#171717}
+.modal{position:fixed;inset:0;background:#000b;z-index:30;display:none;place-items:center;padding:18px}
+.modal.open{display:grid}
+.modal-card{width:min(420px,100%);background:#121212;border:1px solid #444;border-radius:16px;padding:20px}
+.modal-card h3{margin-top:0}
+.modal-card input,.modal-card textarea{width:100%;padding:12px;margin:7px 0;background:#080808;border:1px solid #444;border-radius:8px;color:white}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#eee;color:#111;padding:11px 16px;border-radius:10px;z-index:50;display:none;font-size:13px}
+.mobile-nav{display:none}
+footer{color:#666;font-size:11px;line-height:1.7;padding:15px}
+@media(max-width:950px){.shell{grid-template-columns:65px minmax(0,620px);justify-content:center}.sidebar .navbtn span{display:none}.sidebar .navbtn{justify-content:center}.rightcol{display:none}}
+@media(max-width:620px){
+.topbar{height:60px;padding:0 14px}.brand{font-size:22px}.search{display:none}.shell{display:block;margin:12px auto;padding:0 10px}.sidebar{display:none}
+.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:20;background:#090909;border-top:1px solid #333;justify-content:space-around;padding:12px 5px calc(12px + env(safe-area-inset-bottom))}
+.mobile-nav button{background:none;border:0;color:white;font-size:22px}
+main{padding-bottom:75px}.post{border-radius:10px}.composer{padding:12px}.composer .btn{padding:9px 11px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" onclick="go('home');return false">✦ PIX<span>ORA</span></a>
+  <input class="search" id="search" placeholder="Pesquisar pessoas e publicações..." oninput="renderFeed()">
+  <div class="top-actions">
+    <button class="iconbtn" title="Mensagens" onclick="toast('As mensagens privadas serão ligadas numa próxima versão.')">✉</button>
+    <button class="iconbtn" title="Notificações" onclick="toast('Ainda não tens notificações.')">♡</button>
+    <img class="avatar" id="topAvatar" src="https://i.pravatar.cc/100?img=12" alt="Perfil">
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <button class="navbtn active" data-page="home" onclick="go('home')"><b>⌂</b><span>Início</span></button>
+    <button class="navbtn" data-page="explore" onclick="go('explore')"><b>⌕</b><span>Explorar</span></button>
+    <button class="navbtn" onclick="openCreate()"><b>＋</b><span>Criar publicação</span></button>
+    <button class="navbtn" onclick="toast('As mensagens privadas serão ligadas numa próxima versão.')"><b>✉</b><span>Mensagens</span></button>
+    <button class="navbtn" onclick="toast('Ainda não tens notificações.')"><b>♡</b><span>Notificações</span></button>
+    <button class="navbtn" data-page="profile" onclick="go('profile')"><b>◉</b><span>O meu perfil</span></button>
+    <footer>PIXORA · A tua vida. O teu espaço.<br>Protótipo local — versão inicial</footer>
+  </aside>
+
+  <main id="main">
+    <section id="homePage">
+      <div class="panel stories" id="stories"></div>
+      <section class="panel composer">
+        <div class="composer-row">
+          <img class="avatar" src="https://i.pravatar.cc/100?img=12" alt="">
+          <textarea id="caption" placeholder="O que queres partilhar hoje?"></textarea>
+        </div>
+        <div class="composer-tools">
+          <label class="file-label" for="mediaInput">＋ Fotografia/vídeo</label>
+          <input id="mediaInput" type="file" accept="image/*,video/*">
+          <button class="btn" onclick="publish()">Publicar</button>
+        </div>
+        <div class="muted" id="selectedFile" style="margin-top:8px"></div>
+      </section>
+      <div id="feed"></div>
+    </section>
+    <section id="explorePage" hidden>
+      <h2 class="page-title">Explorar</h2>
+      <p class="muted">Descobre publicações da comunidade PIXORA.</p>
+      <div id="exploreFeed"></div>
+    </section>
+    <section id="profilePage" hidden>
+      <div class="panel profile-page">
+        <div class="profile-cover"></div>
+        <div class="profile-info">
+          <img class="avatar" src="https://i.pravatar.cc/100?img=12" alt="">
+          <div><strong id="profileName">pixora_user</strong><div class="muted">A tua vida. O teu espaço.</div></div>
+        </div>
+        <div class="profile-stats"><span><b id="postCount">0</b> publicações</span><span><b>128</b> seguidores</span><span><b>96</b> a seguir</span></div>
+        <button class="btn secondary" onclick="editProfile()">Editar perfil</button>
+        <div class="grid-posts" id="profileGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="rightcol">
+    <div class="panel profile-mini">
+      <img class="avatar" src="https://i.pravatar.cc/100?img=12" alt="">
+      <div><strong>pixora_user</strong><div class="muted">Bem-vindo à PIXORA</div></div>
+    </div>
+    <div class="panel suggestions">
+      <h4>SUGESTÕES PARA TI</h4>
+      <div class="suggest"><img class="avatar" src="https://i.pravatar.cc/100?img=5"><span>alex.design</span><button onclick="toast('Agora segues alex.design (demonstração).')">Seguir</button></div>
+      <div class="suggest"><img class="avatar" src="https://i.pravatar.cc/100?img=9"><span>maria.pt</span><button onclick="toast('Agora segues maria.pt (demonstração).')">Seguir</button></div>
+      <div class="suggest"><img class="avatar" src="https://i.pravatar.cc/100?img=15"><span>lucas.world</span><button onclick="toast('Agora segues lucas.world (demonstração).')">Seguir</button></div>
+    </div>
+  </aside>
+</div>
+
+<nav class="mobile-nav">
+  <button onclick="go('home')">⌂</button><button onclick="go('explore')">⌕</button>
+  <button onclick="openCreate()">＋</button><button onclick="toast('Ainda não tens notificações.')">♡</button>
+  <button onclick="go('profile')">◉</button>
+</nav>
+
+<div class="modal" id="storyModal" onclick="if(event.target===this)closeStory()">
+  <div class="modal-card" style="text-align:center">
+    <button class="more" onclick="closeStory()">✕</button>
+    <h3 id="storyTitle">Story</h3>
+    <img id="storyImage" src="" style="width:100%;max-height:65vh;object-fit:contain;border-radius:10px">
+    <p class="muted">Pré-visualização de story</p>
+  </div>
+</div>
+<div class="modal" id="editModal">
+  <div class="modal-card">
+    <h3>Editar perfil</h3>
+    <input id="editName" placeholder="Nome de utilizador">
+    <textarea id="editBio" placeholder="Biografia"></textarea>
+    <div class="modal-actions"><button class="btn secondary" onclick="closeEdit()">Cancelar</button><button class="btn" onclick="saveProfile()">Guardar</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const demoPosts=[
+{id:1,user:"pixora_official",avatar:"https://i.pravatar.cc/100?img=12",media:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1000",type:"image",caption:"Bem-vindos à PIXORA. A tua vida. O teu espaço. 🖤",likes:1284,liked:false,comments:["Um novo começo!","Design incrível."]},
+{id:2,user:"alex.design",avatar:"https://i.pravatar.cc/100?img=5",media:"https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=1000",type:"image",caption:"Linhas, luz e arquitetura. Menos ruído, mais inspiração.",likes:326,liked:false,comments:["Adoro esta fotografia!"]},
+{id:3,user:"maria.pt",avatar:"https://i.pravatar.cc/100?img=9",media:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1000",type:"image",caption:"Um lugar para respirar e guardar memórias. ✨",likes:892,liked:false,comments:[]}
+];
+let posts=JSON.parse(localStorage.getItem("pixora_posts")||"null")||demoPosts;
+let profile=JSON.parse(localStorage.getItem("pixora_profile")||"null")||{name:"pixora_user",bio:"A tua vida. O teu espaço."};
+let selectedFile=null;
+function persist(){localStorage.setItem("pixora_posts",JSON.stringify(posts));localStorage.setItem("pixora_profile",JSON.stringify(profile))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",2400)}
+function go(page){
+ ["homePage","explorePage","profilePage"].forEach(id=>document.getElementById(id).hidden=true);
+ document.getElementById(page+"Page").hidden=false;
+ document.querySelectorAll(".navbtn[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(page==="profile")renderProfile();
+ if(page==="explore")renderExplore();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderStories(){
+ const users=[["O teu","https://i.pravatar.cc/100?img=12"],["alex","https://i.pravatar.cc/100?img=5"],["maria","https://i.pravatar.cc/100?img=9"],["lucas","https://i.pravatar.cc/100?img=15"],["sofia","https://i.pravatar.cc/100?img=20"]];
+ document.getElementById("stories").innerHTML=users.map((u,i)=>`<div class="story ${i===0?"add":""}" onclick="${i===0?"toast('Escolhe uma fotografia para criar um story na próxima versão.')":`showStory('${u[0]}','${u[1]}')`}"><div class="story-ring">${i===0?"+":`<img src="${u[1]}" alt="">`}</div>${u[0]}</div>`).join("");
+}
+function postHTML(p){
+ const media=p.type==="video"?`<video class="post-media" controls src="${p.media}"></video>`:`<img class="post-media" src="${p.media}" alt="Publicação">`;
+ return `<article class="panel post">
+ <div class="post-head"><img class="avatar" src="${p.avatar}" alt=""><div><div class="post-user">${esc(p.user)}</div><div class="post-time">PIXORA · agora</div></div><button class="more" onclick="toast('Mais opções em breve.')">···</button></div>
+ ${media}<div class="post-body"><div class="post-actions">
+ <button class="${p.liked?"liked":""}" onclick="toggleLike(${p.id})">${p.liked?"♥":"♡"}</button>
+ <button onclick="document.getElementById('comment-${p.id}').focus()">♡</button><button onclick="toast('Partilha disponível numa próxima versão.')">➤</button><button class="save" onclick="toast('Publicação guardada (demonstração).')">♧</button>
+ </div><div class="likes">${p.likes.toLocaleString("pt-PT")} gostos</div>
+ <p class="caption"><strong>${esc(p.user)}</strong>${esc(p.caption)}</p>
+ <div class="comments" id="comments-${p.id}">${(p.comments||[]).map(c=>`<p>${esc(c)}</p>`).join("")}</div></div>
+ <form class="comment-form" onsubmit="addComment(event,${p.id})"><input id="comment-${p.id}" placeholder="Adicionar comentário..." maxlength="250"><button>Publicar</button></form></article>`;
+}
+function renderFeed(){
+ const q=(document.getElementById("search").value||"").toLowerCase();
+ document.getElementById("feed").innerHTML=posts.filter(p=>(p.user+" "+p.caption).toLowerCase().includes(q)).map(postHTML).join("")||'<div class="panel empty">Não foram encontradas publicações.</div>';
+}
+function renderExplore(){document.getElementById("exploreFeed").innerHTML=posts.map(postHTML).join("")}
+function renderProfile(){
+ document.getElementById("profileName").textContent=profile.name;
+ document.getElementById("postCount").textContent=posts.filter(p=>p.user===profile.name).length;
+ document.getElementById("profileGrid").innerHTML=posts.filter(p=>p.user===profile.name).map(p=>p.type==="video"?`<video src="${p.media}"></video>`:`<img src="${p.media}" alt="">`).join("");
+}
+function toggleLike(id){const p=posts.find(x=>x.id===id);if(!p)return;p.liked=!p.liked;p.likes+=p.liked?1:-1;persist();renderFeed();if(!document.getElementById("explorePage").hidden)renderExplore()}
+function addComment(e,id){e.preventDefault();const input=document.getElementById("comment-"+id);if(!input.value.trim())return;const p=posts.find(x=>x.id===id);p.comments.push(profile.name+": "+input.value.trim());persist();renderFeed();if(!document.getElementById("explorePage").hidden)renderExplore()}
+document.getElementById("mediaInput").addEventListener("change",e=>{selectedFile=e.target.files[0]||null;document.getElementById("selectedFile").textContent=selectedFile?"Selecionado: "+selectedFile.name:"";});
+function publish(){
+ const caption=document.getElementById("caption").value.trim();
+ if(!selectedFile){toast("Escolhe primeiro uma fotografia ou vídeo.");return}
+ if(selectedFile.size>5*1024*1024){toast("Escolhe um ficheiro até 5 MB nesta versão.");return}
+ const reader=new FileReader();
+ reader.onload=()=>{posts.unshift({id:Date.now(),user:profile.name,avatar:"https://i.pravatar.cc/100?img=12",media:reader.result,type:selectedFile.type.startsWith("video")?"video":"image",caption,likes:0,liked:false,comments:[]});persist();document.getElementById("caption").value="";document.getElementById("mediaInput").value="";document.getElementById("selectedFile").textContent="";selectedFile=null;renderFeed();toast("Publicação adicionada!")};
+ reader.readAsDataURL(selectedFile);
+}
+function openCreate(){go("home");document.getElementById("caption").focus();window.scrollTo({top:250,behavior:"smooth"})}
+function showStory(name,img){document.getElementById("storyTitle").textContent=name;document.getElementById("storyImage").src=img;document.getElementById("storyModal").classList.add("open")}
+function closeStory(){document.getElementById("storyModal").classList.remove("open")}
+function editProfile(){document.getElementById("editName").value=profile.name;document.getElementById("editBio").value=profile.bio;document.getElementById("editModal").classList.add("open")}
+function closeEdit(){document.getElementById("editModal").classList.remove("open")}
+function saveProfile(){profile.name=document.getElementById("editName").value.trim()||profile.name;profile.bio=document.getElementById("editBio").value.trim();persist();closeEdit();renderProfile();toast("Perfil atualizado neste dispositivo.")}
+renderStories();renderFeed();
+</script>
+</body>
+</html>
